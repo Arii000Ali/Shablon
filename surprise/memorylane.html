@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Memory Lane - Birthday Memories</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #ffcee6 0%, #ffd6f1 50%, #e4f9ff 100%);
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        position: relative;
+      }
+
+      /* ---------- Background layers ---------- */
+      .scrapbook-bg {
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5z' fill='%23ff9eda' fill-opacity='0.2' fill-rule='evenodd'/%3E%3C/svg%3E");
+        opacity: 0.7;
+        z-index: -2;
+        pointer-events: none;
+      }
+
+      .fx-layer {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .confetti-piece {
+        position: absolute;
+        top: -20px;
+        opacity: 0;
+        animation: floatDown var(--dur) ease-in var(--delay) infinite;
+      }
+
+      .balloon {
+        position: absolute;
+        bottom: 0;
+        width: 60px;
+        height: 70px;
+        background: radial-gradient(circle at 30% 30%, #ff7eb9, #ff1493);
+        border-radius: 50%;
+        box-shadow: inset -5px -5px 0 rgba(0, 0, 0, 0.1);
+        animation: floatUp var(--dur) linear var(--delay) infinite;
+      }
+
+      .balloon::before {
+        content: "";
+        position: absolute;
+        width: 2px;
+        height: 80px;
+        background: rgba(0, 0, 0, 0.2);
+        top: 100%;
+        left: 50%;
+      }
+
+      /* Decorative stickers (behind the content, never block clicks) */
+      .sticker {
+        position: fixed;
+        z-index: 0;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 1.8rem;
+        color: #fff;
+        pointer-events: none;
+        filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.3));
+        animation: wobble 3.5s ease-in-out infinite;
+      }
+      .sticker1 { top: 10%; left: 3%; background: #ff6ec4; animation-delay: 0.2s; }
+      .sticker2 { bottom: 12%; right: 3%; background: #a485ff; animation-delay: 0.5s; }
+      .sticker3 { bottom: 30%; left: 4%; background: #ff4e91; animation-delay: 0.8s; }
+      .sticker4 { top: 20%; right: 4%; background: #c175ff; animation-delay: 1.2s; }
+
+      /* ---------- Layout ---------- */
+      .memory-lane-container {
+        position: relative;
+        z-index: 1;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: max(clamp(1.25rem, 4vw, 2rem), env(safe-area-inset-top)) max(clamp(1.25rem, 4vw, 2rem), env(safe-area-inset-right))
+          max(clamp(1.25rem, 4vw, 2rem), env(safe-area-inset-bottom)) max(clamp(1.25rem, 4vw, 2rem), env(safe-area-inset-left));
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+        animation: rise 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+      }
+
+      .header h1 {
+        font-family: "Pacifico", cursive;
+        font-size: clamp(2rem, 9vw, 3.5rem);
+        font-weight: 400;
+        color: #ff4e91;
+        margin-bottom: 1rem;
+        text-shadow: 3px 3px 0 rgba(255, 165, 213, 0.5);
+        animation: heartbeat 1.5s ease-in-out infinite;
+      }
+
+      .header p {
+        font-size: clamp(0.95rem, 3.2vw, 1.1rem);
+        color: #6d3f87; /* darker than before: better contrast on the light card */
+        max-width: 700px;
+        margin: 0 auto;
+        line-height: 1.6;
+        background: rgba(255, 255, 255, 0.55);
+        padding: 1rem;
+        border-radius: 20px;
+        box-shadow: 0 5px 15px rgba(255, 105, 180, 0.2);
+      }
+
+      /* ---------- Buttons ---------- */
+      .controls {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.8rem 1.5rem;
+        background: linear-gradient(45deg, #ff6ec4, #7873f5);
+        color: #fff;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 1rem;
+        text-decoration: none;
+        transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+        box-shadow: 0 4px 15px rgba(255, 110, 196, 0.5);
+      }
+
+      .btn:hover {
+        background: linear-gradient(45deg, #7873f5, #ff6ec4);
+        transform: translateY(-2px) scale(1.05);
+        box-shadow: 0 6px 20px rgba(255, 110, 196, 0.7);
+      }
+
+      .btn:focus-visible,
+      .memory-card:focus-visible {
+        outline: 3px solid #7873f5;
+        outline-offset: 3px;
+      }
+
+      .btn-round {
+        width: 3rem;
+        height: 3rem;
+        padding: 0;
+        font-size: 1.4rem;
+      }
+
+      #nextButton {
+        background: linear-gradient(45deg, #ff4e91, #ff9a8b);
+        font-size: 1.1rem;
+        padding: 1rem 2rem;
+        position: relative;
+        overflow: hidden;
+        animation: pulse 2s infinite;
+      }
+
+      #nextButton::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: rgba(255, 255, 255, 0.2);
+        transform: rotate(45deg);
+        animation: shine 3s infinite;
+      }
+
+      #backButton {
+        background: linear-gradient(45deg, #a485ff, #75c6ff);
+      }
+
+      .navigation-buttons {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 2rem;
+      }
+
+      /* ---------- Gallery ---------- */
+      .gallery {
+        position: relative; /* needed so card.offsetLeft is measured from the gallery */
+        display: flex;
+        gap: 1.5rem;
+        overflow-x: auto;
+        /* vertical padding so tape, rotation, scale and shadows are not clipped */
+        /* card size follows the screen width AND height (landscape phones) */
+        --card-w: min(clamp(210px, 72vw, 300px), 56dvh);
+        padding: 2.5rem 1.5rem 2rem;
+        scroll-snap-type: x proximity;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        scrollbar-color: #ff6ec4 #ffcee6;
+      }
+
+      .gallery::-webkit-scrollbar { height: 8px; }
+      .gallery::-webkit-scrollbar-track { background: #ffcee6; border-radius: 10px; }
+      .gallery::-webkit-scrollbar-thumb { background: #ff6ec4; border-radius: 10px; }
+
+      /*
+        Individual transform properties (rotate / scale / translate) are used
+        so the tilt, the hover zoom and the entrance animation never override each other.
+      */
+      .memory-card {
+        flex: 0 0 auto;
+        position: relative;
+        width: var(--card-w);
+        aspect-ratio: 3 / 4;
+        padding: 8px;
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(255, 105, 180, 0.3);
+        scroll-snap-align: center;
+        rotate: var(--rotate, 0deg);
+        opacity: 0;
+        cursor: pointer;
+        transition: scale 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .memory-card.visible {
+        animation: reveal 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+        animation-delay: var(--delay, 0s);
+      }
+
+      .memory-card:hover {
+        scale: 1.05;
+        box-shadow: 0 15px 35px rgba(255, 105, 180, 0.5);
+      }
+
+      .photo {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #ffe3f3;
+      }
+
+      .memory-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.5s ease;
+      }
+
+      .memory-card:hover .memory-img,
+      .memory-card.open .memory-img {
+        transform: scale(1.08);
+      }
+
+      .memory-caption {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        padding: 1.2rem 1.2rem 1.4rem;
+        background: rgba(214, 51, 132, 0.9);
+        color: #fff;
+        font-size: clamp(0.85rem, 2.8vw, 1rem);
+        line-height: 1.45;
+        max-height: 100%;
+        overflow-y: auto;
+        text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.3);
+        translate: 0 100%;
+        transition: translate 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+      }
+
+      /* hover for mouse, focus for keyboard, .open for tap on touch screens */
+      .memory-card:hover .memory-caption,
+      .memory-card:focus-visible .memory-caption,
+      .memory-card.open .memory-caption {
+        translate: 0 0;
+      }
+
+      .card-tape {
+        position: absolute;
+        top: -15px;
+        left: 50%;
+        width: 100px;
+        height: 35px;
+        background: rgba(255, 255, 255, 0.8);
+        translate: -50% 0;
+        rotate: var(--tape, 2deg);
+        box-shadow: 0 0 10px rgba(255, 20, 147, 0.2);
+        z-index: 2;
+      }
+
+      .card-sticker {
+        position: absolute;
+        right: 18px;
+        bottom: 18px;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #ff6ec4;
+        display: grid;
+        place-items: center;
+        font-size: 1.3rem;
+        z-index: 3;
+        rotate: 15deg;
+        filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
+        animation: bounce 2s infinite;
+      }
+
+      /* ---------- Keyframes ---------- */
+      @keyframes reveal {
+        from { opacity: 0; translate: 0 50px; }
+        to { opacity: 1; translate: 0 0; }
+      }
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(-40px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes floatUp {
+        from { transform: translateY(0) rotate(0deg); opacity: 1; }
+        to { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+      }
+      @keyframes floatDown {
+        0% { transform: translateY(-10px) rotate(0deg); opacity: 0.9; }
+        100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+      }
+      @keyframes wobble {
+        0%, 100% { transform: translateY(0) rotate(-8deg); }
+        50% { transform: translateY(-10px) rotate(8deg); }
+      }
+      @keyframes bounce {
+        0%, 100% { scale: 1; }
+        50% { scale: 1.2; }
+      }
+      @keyframes heartbeat {
+        0%, 50%, 100% { transform: scale(1); }
+        25%, 75% { transform: scale(1.05); }
+      }
+      @keyframes pulse {
+        0%, 100% { transform: scale(1); box-shadow: 0 4px 15px rgba(255, 110, 196, 0.5); }
+        50% { transform: scale(1.05); box-shadow: 0 10px 25px rgba(255, 110, 196, 0.7); }
+      }
+      @keyframes shine {
+        0% { left: -100%; opacity: 0; }
+        20% { left: 100%; opacity: 0.6; }
+        100% { left: 100%; opacity: 0; }
+      }
+
+      /* ---------- Responsive ---------- */
+      @media (max-width: 768px) {
+        .gallery {
+          gap: 1rem;
+          /* first and last card can sit in the centre of the screen */
+          padding-inline: max(1rem, calc(50% - var(--card-w) / 2));
+        }
+        .sticker { width: 45px; height: 45px; font-size: 1.4rem; }
+      }
+
+      @media (max-width: 480px) {
+        .sticker { display: none; }
+        .navigation-buttons { flex-direction: column; align-items: center; }
+        .navigation-buttons .btn { width: 100%; max-width: 280px; }
+      }
+
+      /* touch screens: no sticky hover effects, captions open by tap only */
+      @media (hover: none) {
+        .memory-card:hover { scale: 1; box-shadow: 0 10px 25px rgba(255, 105, 180, 0.3); }
+        .memory-card:hover .memory-img { transform: none; }
+        .memory-card:hover:not(.open) .memory-caption { translate: 0 100%; }
+        .memory-card.open .memory-img { transform: scale(1.08); }
+      }
+
+      /* landscape phones: keep the gallery on screen without scrolling the page */
+      @media (max-height: 520px) {
+        .header { margin-bottom: 0.75rem; }
+        .header h1 { font-size: 1.8rem; margin-bottom: 0.4rem; }
+        .header p { display: none; }
+        .gallery { padding-top: 1.75rem; padding-bottom: 1rem; }
+        .navigation-buttons { margin-top: 0.5rem; flex-direction: row; }
+        .navigation-buttons .btn { width: auto; }
+      }
+
+      /* ---------- Reduced motion ---------- */
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation: none !important;
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+        .memory-card { opacity: 1; }
+        .fx-layer, .sticker { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scrapbook-bg"></div>
+    <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+    <span class="sticker sticker1" aria-hidden="true">✨</span>
+    <span class="sticker sticker2" aria-hidden="true">♥</span>
+    <span class="sticker sticker3" aria-hidden="true">★</span>
+    <span class="sticker sticker4" aria-hidden="true">✿</span>
+
+    <main class="memory-lane-container">
+      <header class="header">
+        <h1>О тебе</h1>
+        <p>
+         Meine liebe ✨💖
+         My love ✨💖
+         Mоя радость ✨💖
+         Менин асылым ✨💖
+        </p>
+      </header>
+
+      <div class="controls">
+        <button id="prevBtn" class="btn btn-round" aria-label="Previous memory">‹</button>
+        <button id="slideshowBtn" class="btn" aria-pressed="false">▶ Start Slideshow</button>
+        <button id="nextBtn" class="btn btn-round" aria-label="Next memory">›</button>
+      </div>
+
+      <section class="gallery" id="memoryGallery" aria-label="Memories gallery"></section>
+
+      <nav class="navigation-buttons">
+        <a id="backButton" class="btn" href="index.html">← Back to Welcome</a>
+        <a id="nextButton" class="btn" href="cake.html">✨ Next Surprise! ✨</a>
+      </nav>
+    </main>
+
+    <script>
+      // ---------- Data: edit photos and captions here ----------
+      const memories = [
+        
+        
+        { image: "3.jpg",  emoji: "🚗", rotate: -1, caption: "Твоя улыбка светится ярче звёзд в ночном небе, а твой смех звучит как музыка для моего сердца.🌸" },
+        { image: "4.jpg",  emoji: "🍕", rotate: 2,  caption: "Твой ум, характер и энергия заставляют восхищаться каждый день.💯 " },
+        { image: "5.jpg",  emoji: "🏕️", rotate: -3, caption: "Я рад только двум сообщениям: 1 - Твоим  2 - Поступлению денег" },
+        { image: "7.jpg",  emoji: "🎵", rotate: 1,  caption: "Был не твой, был ничей, но любовь меняет людей" },
+        
+        
+        { image: "3.jpg",  emoji: "🎂", rotate: 3,  caption: "Любить тебя - это когда хочется делитсься с тобой каждой мелочью:от смешных моментов до глубоких разговоров" },
+      ];
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Shown if a photo file is missing, instead of a broken-image icon
+      const PLACEHOLDER =
+        "data:image/svg+xml," +
+        encodeURIComponent(
+          "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400'><rect width='300' height='400' fill='#ffd6f1'/><text x='150' y='215' font-size='80' text-anchor='middle'>📷</text></svg>"
+        );
+
+      // ---------- Background effects (light-weight, generated once) ----------
+      function createEffects() {
+        if (reduceMotion) return;
+        const layer = document.getElementById("fxLayer");
+        const colors = ["#ff6ec4", "#a485ff", "#ff4e91", "#c175ff", "#75c6ff"];
+
+        for (let i = 0; i < 40; i++) {
+          const piece = document.createElement("div");
+          piece.className = "confetti-piece";
+          const size = Math.random() * 10 + 6;
+          piece.style.cssText = `
+            left: ${Math.random() * 100}vw;
+            width: ${size}px;
+            height: ${size * (0.6 + Math.random() * 0.8)}px;
+            background: ${colors[i % colors.length]};
+            border-radius: ${Math.random() > 0.5 ? "50%" : "0"};
+            --dur: ${Math.random() * 3 + 4}s;
+            --delay: ${Math.random() * 5}s;
+          `;
+          layer.appendChild(piece);
+        }
+
+        [10, 20, 40, 70, 85].forEach((left, i) => {
+          const balloon = document.createElement("div");
+          balloon.className = "balloon";
+          balloon.style.cssText = `left: ${left}%; --dur: ${15 + i * 2}s; --delay: ${i * 2}s;`;
+          layer.appendChild(balloon);
+        });
+      }
+
+      // ---------- Build cards ----------
+      const gallery = document.getElementById("memoryGallery");
+
+      memories.forEach((m, i) => {
+        const card = document.createElement("article");
+        card.className = "memory-card";
+        card.tabIndex = 0;
+        card.style.setProperty("--rotate", `${m.rotate}deg`);
+        card.style.setProperty("--tape", `${m.rotate * 2}deg`);
+        card.style.setProperty("--delay", `${Math.min(i, 5) * 0.1}s`);
+
+        const tape = document.createElement("div");
+        tape.className = "card-tape";
+
+        const photo = document.createElement("div");
+        photo.className = "photo";
+
+        const img = document.createElement("img");
+        img.className = "memory-img";
+        img.src = m.image;
+        img.alt = m.caption; // meaningful alt text for screen readers
+        img.loading = "lazy";
+        img.width = 300;
+        img.height = 400;
+        img.addEventListener("error", () => { img.src = PLACEHOLDER; }, { once: true });
+
+        const caption = document.createElement("div");
+        caption.className = "memory-caption";
+        caption.textContent = m.caption;
+
+        photo.append(img, caption);
+
+        const sticker = document.createElement("div");
+        sticker.className = "card-sticker";
+        sticker.setAttribute("aria-hidden", "true");
+        sticker.textContent = m.emoji;
+
+        card.append(tape, photo, sticker);
+
+        // Tap / click toggles the caption (hover does not exist on touch screens)
+        card.addEventListener("click", () => {
+          const wasOpen = card.classList.contains("open");
+          gallery.querySelectorAll(".memory-card.open").forEach((c) => c.classList.remove("open"));
+          if (!wasOpen) card.classList.add("open");
+        });
+
+        gallery.appendChild(card);
+      });
+
+      const cards = [...gallery.children];
+
+      // Reveal cards as they scroll into view (the gallery is the scroll root)
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { root: gallery, threshold: 0.15 }
+        );
+        cards.forEach((c) => observer.observe(c));
+      } else {
+        cards.forEach((c) => c.classList.add("visible"));
+      }
+
+      // ---------- Slideshow ----------
+      const SLIDE_MS = 3000;
+      const slideshowBtn = document.getElementById("slideshowBtn");
+      let timer = null;
+      let current = 0;
+
+      function nearestIndex() {
+        const mid = gallery.scrollLeft + gallery.clientWidth / 2;
+        let best = 0;
+        let bestDist = Infinity;
+        cards.forEach((c, i) => {
+          const dist = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+          if (dist < bestDist) { best = i; bestDist = dist; }
+        });
+        return best;
+      }
+
+      function goTo(index) {
+        current = (index + cards.length) % cards.length;
+        const c = cards[current];
+        gallery.scrollTo({
+          left: c.offsetLeft - (gallery.clientWidth - c.offsetWidth) / 2,
+          behavior: reduceMotion ? "auto" : "smooth",
+        });
+      }
+
+      function stopSlideshow() {
+        if (timer) clearInterval(timer);
+        timer = null;
+        slideshowBtn.textContent = "▶ Start Slideshow";
+        slideshowBtn.setAttribute("aria-pressed", "false");
+      }
+
+      function startSlideshow() {
+        stopSlideshow();
+        current = nearestIndex(); // continue from where the user actually is
+        timer = setInterval(() => goTo(current + 1), SLIDE_MS);
+        slideshowBtn.textContent = "⏸ Pause Slideshow";
+        slideshowBtn.setAttribute("aria-pressed", "true");
+      }
+
+      slideshowBtn.addEventListener("click", () => (timer ? stopSlideshow() : startSlideshow()));
+      document.getElementById("prevBtn").addEventListener("click", () => { stopSlideshow(); goTo(nearestIndex() - 1); });
+      document.getElementById("nextBtn").addEventListener("click", () => { stopSlideshow(); goTo(nearestIndex() + 1); });
+
+      // If the user takes control of the gallery, the slideshow steps aside
+      ["pointerdown", "wheel", "keydown"].forEach((evt) =>
+        gallery.addEventListener(evt, stopSlideshow, { passive: true })
+      );
+      document.addEventListener("visibilitychange", () => { if (document.hidden) stopSlideshow(); });
+
+      createEffects();
+    </script>
+  </body>
+  <script src="music.js"></script>
+</html>
